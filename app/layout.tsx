@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Sawarabi_Mincho } from "next/font/google";
 import { Toaster } from "sonner";
 import Script from "next/script";
+import MusicPlayer from "@/app/components/MusicPlayer";
 
 import "./globals.css";
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className={smincho.className}>
         {children}
+        <MusicPlayer />
         <Toaster position="top-center" richColors />
       </body>
     </html>

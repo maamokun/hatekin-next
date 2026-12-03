@@ -5,6 +5,10 @@ interface logEntry {
 
 export const changeLog: logEntry[] = [
   {
+    version: "v5.1.6（2026/12/04）",
+    changes: ["音楽再生機能を追加！"],
+  },
+  {
     version: "v5.1.5（2026/08/08）",
     changes: ["効果音2つ追加！"],
   },
