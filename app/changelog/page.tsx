@@ -5,6 +5,10 @@ interface logEntry {
 
 export const changeLog: logEntry[] = [
   {
+    version: "v5.1.7（2026/12/18）",
+    changes: ["（ﾄﾞｳﾃﾞﾓｲｲバックエンド変更）クレーム送信ページのCAPTCHAをTurnstileからCapに変更"],
+  },
+  {
     version: "v5.1.6（2026/12/04）",
     changes: ["音楽再生機能を追加！"],
   },

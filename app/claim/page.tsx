@@ -1,6 +1,5 @@
 "use client";
 import { Howl } from "howler";
-import { Turnstile } from "next-turnstile";
 import { useState } from "react";
 import { toast } from "sonner";
 import { sendMessage } from "@/app/actions/claim";
@@ -19,10 +18,9 @@ const yabee = new Howl({
 
 export default function Page() {
   const [message, setMessage] = useState<string>();
-  const [key, setKey] = useState<string>();
+  const [sending, setSending] = useState(false);
 
   const send = async () => {
-    if (!key) return;
     if (!message || message.length < 1) {
       okashiidaro.play();
       return toast.error("メッセージを入力してください。");
@@ -32,23 +30,27 @@ export default function Page() {
       return toast.error("メッセージは1000文字以下でお願いします。");
     }
 
+    setSending(true);
     try {
-      await sendMessage(message, key);
+      const { default: Cap } = await import("cap-widget");
+      const endpoint = process.env.NEXT_PUBLIC_CAP_ENDPOINT?.replace(/\/+$/, "");
+      const cap = new Cap({
+        apiEndpoint: `${endpoint}/${process.env.NEXT_PUBLIC_CAP_SITEKEY}/`,
+      });
+      const { token } = await cap.solve();
+      await sendMessage(message, token);
       toast.success("メッセージを送信しました！");
       setMessage("");
     } catch (err) {
       yabee.play();
       return toast.error("メッセージを送信できませんでした。");
+    } finally {
+      setSending(false);
     }
   };
 
   return (
     <main>
-      <Turnstile
-        onVerify={(token) => setKey(token)}
-        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY || ""}
-        theme="light"
-      />
       <div className={"flex h-screen flex-col items-center justify-center"}>
         <h1 className="mt-3 py-3 font-bold text-3xl">問い合わせフォーム</h1>
         <textarea
@@ -59,8 +61,8 @@ export default function Page() {
           value={message}
         />
         <div className="mt-3 flex flex-row items-center justify-center px-2">
-          <button className={"btn btn-primary w-full"} disabled={!key} onClick={send}>
-            {key ? "送信" : <span className="loading loading-dots" />}
+          <button className={"btn btn-primary w-full"} disabled={sending} onClick={send}>
+            {sending ? <span className="loading loading-dots" /> : "送信"}
           </button>
         </div>
       </div>
